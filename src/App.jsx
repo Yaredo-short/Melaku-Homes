@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BedDouble, Bath, Maximize, MapPin, Search, Menu, X, Heart, Phone, Mail, Building2, KeyRound, LogOut, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, BedDouble, Bath, Maximize, MapPin, Search, Menu, X, Heart, Building2, KeyRound, LogOut, CheckCircle2 } from 'lucide-react';
 import { supabase, supabaseConfigured } from './lib/supabase';
 import AdminPanel from './AdminPanel';
 
