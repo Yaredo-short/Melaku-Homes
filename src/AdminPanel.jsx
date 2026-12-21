@@ -22,14 +22,15 @@ export default function AdminPanel({ onBack, notify }) {
   const result=editing?await supabase.from('properties').update(payload).eq('id',editing).select('id').single():await supabase.from('properties').insert(payload).select('id').single();
   if(result.error){notify(result.error.message);setBusy(false);return}
   const id=result.data.id;
+  let message=editing?'Property updated.':'Property created.';
   if(photo){
    const oldPaths=editing?(items.find(x=>x.id===id)?.property_images||[]).map(x=>x.storage_path).filter(Boolean):[];
    const ext=photo.name.split('.').pop().toLowerCase(), path=id+'/'+Date.now()+'.'+ext;
    const up=await supabase.storage.from('property-images').upload(path,photo,{upsert:false,contentType:photo.type});
-   if(up.error)notify('Property saved; image upload failed: '+up.error.message);
-   else {await supabase.from('property_images').delete().eq('property_id',id);const ins=await supabase.from('property_images').insert({property_id:id,storage_path:path,alt_text:form.title,display_order:0});if(ins.error)notify('Property saved; image record failed: '+ins.error.message);else if(oldPaths.length)await supabase.storage.from('property-images').remove(oldPaths)}
+   if(up.error)message+=' Image upload failed: '+up.error.message;
+   else {const removed=await supabase.from('property_images').delete().eq('property_id',id);const ins=removed.error?{error:removed.error}:await supabase.from('property_images').insert({property_id:id,storage_path:path,alt_text:form.title,display_order:0});if(ins.error){message+=' Image record failed: '+ins.error.message;await supabase.storage.from('property-images').remove([path]);}else if(oldPaths.length)await supabase.storage.from('property-images').remove(oldPaths)}
   }
-  notify(editing?'Property updated.':'Property created.');reset();await refresh();setBusy(false);
+  notify(message);reset();await refresh();setBusy(false);
  }
  async function remove(p){if(!confirm('Delete '+p.title+'?'))return;const paths=(p.property_images||[]).map(x=>x.storage_path).filter(Boolean);const {error}=await supabase.from('properties').delete().eq('id',p.id);if(error){notify(error.message);return;}if(paths.length){const cleanup=await supabase.storage.from('property-images').remove(paths);if(cleanup.error)notify('Property deleted, but one or more image files could not be removed: '+cleanup.error.message);else notify('Property and its images deleted.')}else notify('Property deleted.');await refresh()}
  async function updateInquiry(id,status){const {error}=await supabase.from('inquiries').update({status}).eq('id',id);notify(error?.message||'Inquiry updated.');if(!error)refresh()}
