@@ -15,7 +15,7 @@ export default function AdminPanel({ onBack, notify }) {
  function edit(p){setEditing(p.id);setForm({...empty,...p,price:String(p.price??''),bedrooms:String(p.bedrooms??''),bathrooms:String(p.bathrooms??''),area_sqm:String(p.area_sqm??'')});setPhoto(null);window.scrollTo({top:0,behavior:'smooth'})}
  function reset(){setEditing(null);setForm(empty);setPhoto(null)}
  async function save(e){
-  e.preventDefault();setBusy(true);
+  e.preventDefault();if(photo&&(photo.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(photo.type))){notify('Use a JPG, PNG or WebP image no larger than 5 MB.');return;}setBusy(true);
   const user=(await supabase.auth.getUser()).data.user;
   const payload={...form,price:Number(form.price),bedrooms:form.bedrooms?Number(form.bedrooms):null,bathrooms:form.bathrooms?Number(form.bathrooms):null,area_sqm:form.area_sqm?Number(form.area_sqm):null,...(!editing?{created_by:user?.id}:{})};
   delete payload.property_images;delete payload.id;delete payload.created_at;delete payload.updated_at;
@@ -23,7 +23,6 @@ export default function AdminPanel({ onBack, notify }) {
   if(result.error){notify(result.error.message);setBusy(false);return}
   const id=result.data.id;
   if(photo){
-   if(photo.size>5*1024*1024){notify('Choose an image smaller than 5 MB.');setBusy(false);return;}
    const oldPaths=editing?(items.find(x=>x.id===id)?.property_images||[]).map(x=>x.storage_path).filter(Boolean):[];
    const ext=photo.name.split('.').pop().toLowerCase(), path=id+'/'+Date.now()+'.'+ext;
    const up=await supabase.storage.from('property-images').upload(path,photo,{upsert:false,contentType:photo.type});
@@ -32,7 +31,7 @@ export default function AdminPanel({ onBack, notify }) {
   }
   notify(editing?'Property updated.':'Property created.');reset();await refresh();setBusy(false);
  }
- async function remove(p){if(!confirm('Delete '+p.title+'?'))return;const {error}=await supabase.from('properties').delete().eq('id',p.id);notify(error?.message||'Property deleted.');if(!error)refresh()}
+ async function remove(p){if(!confirm('Delete '+p.title+'?'))return;const paths=(p.property_images||[]).map(x=>x.storage_path).filter(Boolean);const {error}=await supabase.from('properties').delete().eq('id',p.id);if(error){notify(error.message);return;}if(paths.length){const cleanup=await supabase.storage.from('property-images').remove(paths);if(cleanup.error)notify('Property deleted, but one or more image files could not be removed: '+cleanup.error.message);else notify('Property and its images deleted.')}else notify('Property deleted.');await refresh()}
  async function updateInquiry(id,status){const {error}=await supabase.from('inquiries').update({status}).eq('id',id);notify(error?.message||'Inquiry updated.');if(!error)refresh()}
  return <main className="admin-page">
   <div className="admin-head"><button className="outline" onClick={onBack}><ArrowLeft size={16}/> Website</button><div><p className="eyebrow">MELAKU HOMES MANAGEMENT</p><h1>Admin dashboard</h1><p className="muted">Manage property listings and customer inquiries.</p></div></div>
