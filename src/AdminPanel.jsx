@@ -17,16 +17,18 @@ export default function AdminPanel({ onBack, notify }) {
  async function save(e){
   e.preventDefault();setBusy(true);
   const user=(await supabase.auth.getUser()).data.user;
-  const payload={...form,price:Number(form.price),bedrooms:form.bedrooms?Number(form.bedrooms):null,bathrooms:form.bathrooms?Number(form.bathrooms):null,area_sqm:form.area_sqm?Number(form.area_sqm):null,created_by:user?.id};
+  const payload={...form,price:Number(form.price),bedrooms:form.bedrooms?Number(form.bedrooms):null,bathrooms:form.bathrooms?Number(form.bathrooms):null,area_sqm:form.area_sqm?Number(form.area_sqm):null,...(!editing?{created_by:user?.id}:{})};
   delete payload.property_images;delete payload.id;delete payload.created_at;delete payload.updated_at;
   const result=editing?await supabase.from('properties').update(payload).eq('id',editing).select('id').single():await supabase.from('properties').insert(payload).select('id').single();
   if(result.error){notify(result.error.message);setBusy(false);return}
   const id=result.data.id;
   if(photo){
+   if(photo.size>5*1024*1024){notify('Choose an image smaller than 5 MB.');setBusy(false);return;}
+   const oldPaths=editing?(items.find(x=>x.id===id)?.property_images||[]).map(x=>x.storage_path).filter(Boolean):[];
    const ext=photo.name.split('.').pop().toLowerCase(), path=id+'/'+Date.now()+'.'+ext;
-   const up=await supabase.storage.from('property-images').upload(path,photo,{upsert:true,contentType:photo.type});
+   const up=await supabase.storage.from('property-images').upload(path,photo,{upsert:false,contentType:photo.type});
    if(up.error)notify('Property saved; image upload failed: '+up.error.message);
-   else {await supabase.from('property_images').delete().eq('property_id',id);const ins=await supabase.from('property_images').insert({property_id:id,storage_path:path,alt_text:form.title,display_order:0});if(ins.error)notify('Property saved; image record failed: '+ins.error.message)}
+   else {await supabase.from('property_images').delete().eq('property_id',id);const ins=await supabase.from('property_images').insert({property_id:id,storage_path:path,alt_text:form.title,display_order:0});if(ins.error)notify('Property saved; image record failed: '+ins.error.message);else if(oldPaths.length)await supabase.storage.from('property-images').remove(oldPaths)}
   }
   notify(editing?'Property updated.':'Property created.');reset();await refresh();setBusy(false);
  }
