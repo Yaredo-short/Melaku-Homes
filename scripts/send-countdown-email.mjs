@@ -10,11 +10,11 @@ const dateParts = new Intl.DateTimeFormat('en-CA', {
 }).formatToParts(new Date());
 const get = (type) => dateParts.find((part) => part.type === type)?.value;
 const today = Date.UTC(Number(get('year')), Number(get('month')) - 1, Number(get('day')));
-const start = Date.UTC(2026, 11, 22);
+const start = Date.UTC(2026, 11, 23);
 const finish = Date.UTC(2027, 0, 22);
 
 if (today < start || today > finish) {
-  console.log('Today is outside the Melaku Homes 31-day challenge; no email sent.');
+  console.log('Today is outside the Melaku Homes 30-day countdown; no email sent.');
   process.exit(0);
 }
 
@@ -23,10 +23,10 @@ const subject = daysLeft === 0
   ? 'Melaku Homes – Day 0: Your challenge is complete'
   : `Melaku Homes – ${daysLeft} days remaining`;
 const message = daysLeft === 0
-  ? 'Your 31-day Melaku Homes challenge has reached Day 0. Review your progress and celebrate the work completed.'
+  ? 'Your 30-day Melaku Homes countdown has reached Day 0. Review your progress and celebrate the work completed.'
   : `You have ${daysLeft} days remaining in your Melaku Homes challenge. Keep making steady progress.`;
 
-const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#20382e"><p style="letter-spacing:2px;color:#8d704b;font-size:12px">MELAKU HOMES · DAILY COUNTDOWN</p><h1>Good morning, Mr. Melaku.</h1><p style="font-size:18px;line-height:1.5">${message}</p><div style="background:#20382e;color:#fff;padding:24px;text-align:center"><div style="font-size:56px;font-weight:bold">${daysLeft}</div><div style="letter-spacing:2px">DAYS REMAINING</div></div><p>Challenge period: December 22, 2026 – January 22, 2027.</p><p><a href="https://melaku-homes.onrender.com" style="color:#8d704b">Open Melaku Homes</a></p></div>`;
+const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#20382e"><p style="letter-spacing:2px;color:#8d704b;font-size:12px">MELAKU HOMES · DAILY COUNTDOWN</p><h1>Good morning, Mr. Melaku.</h1><p style="font-size:18px;line-height:1.5">${message}</p><div style="background:#20382e;color:#fff;padding:24px;text-align:center"><div style="font-size:56px;font-weight:bold">${daysLeft}</div><div style="letter-spacing:2px">DAYS REMAINING</div></div><p>Challenge period: December 23, 2026 – January 22, 2027.</p><p><a href="https://melaku-homes.onrender.com" style="color:#8d704b">Open Melaku Homes</a></p></div>`;
 
 const response = await fetch('https://api.resend.com/emails', {
   method: 'POST',
