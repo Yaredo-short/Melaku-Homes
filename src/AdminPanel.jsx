@@ -3,7 +3,21 @@ import { ArrowLeft, Pencil, Trash2, Save, Inbox } from 'lucide-react';
 import { supabase } from './lib/supabase';
 
 const empty = { title:'', description:'', property_type:'house', listing_type:'sale', price:'', currency:'ETB', city:'Addis Ababa', neighborhood:'', address:'', bedrooms:'', bathrooms:'', area_sqm:'', status:'draft', featured:false };
+
+function getChallengeCountdown(){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const part=(type)=>parts.find(x=>x.type===type)?.value;
+ const today=Date.UTC(Number(part('year')),Number(part('month'))-1,Number(part('day')));
+ const start=Date.UTC(2026,11,22);
+ const end=Date.UTC(2027,0,22);
+ const remaining=Math.max(0,Math.min(31,Math.round((end-today)/86400000)));
+ const started=today>=start;
+ const finished=today>end;
+ return {remaining,started,finished};
+}
+
 export default function AdminPanel({ onBack, notify }) {
+ const countdown=getChallengeCountdown();
  const [items,setItems]=useState([]), [inquiries,setInquiries]=useState([]), [tab,setTab]=useState('properties'), [form,setForm]=useState(empty), [editing,setEditing]=useState(null), [photo,setPhoto]=useState(null), [busy,setBusy]=useState(false);
  async function refresh(){
   const p=await supabase.from('properties').select('*,property_images(id,storage_path,alt_text)').order('created_at',{ascending:false});
@@ -36,6 +50,10 @@ export default function AdminPanel({ onBack, notify }) {
  async function updateInquiry(id,status){const {error}=await supabase.from('inquiries').update({status}).eq('id',id);notify(error?.message||'Inquiry updated.');if(!error)refresh()}
  return <main className="admin-page">
   <div className="admin-head"><button className="outline" onClick={onBack}><ArrowLeft size={16}/> Website</button><div><p className="eyebrow">MELAKU HOMES MANAGEMENT</p><h1>Admin dashboard</h1><p className="muted">Manage property listings and customer inquiries.</p></div></div>
+  <section className="challenge-card" aria-label="Melaku Homes challenge countdown">
+   <div className="challenge-copy"><p className="eyebrow">31-DAY MELAKU HOMES CHALLENGE</p><h2>{countdown.finished?'Challenge completed':countdown.started?'Good day, Mr. Melaku!':'Your challenge is coming soon'}</h2><p>{countdown.finished?'Your 31-day challenge has reached Day 0. Review your progress and celebrate the work completed.':countdown.started?'You have '+countdown.remaining+' days remaining. Keep moving forward with Melaku Homes.':'Your 31-day challenge begins on December 22, 2026.'}</p><small>December 22, 2026 – January 22, 2027 · Africa/Addis_Ababa</small></div>
+   <div className="challenge-number"><strong>{countdown.remaining}</strong><span>DAYS LEFT</span><small>{countdown.finished?'Day 0':countdown.started?'Day '+countdown.remaining:'Day 31 starts soon'}</small></div>
+  </section>
   <div className="admin-tabs"><button className={tab==='properties'?'active':''} onClick={()=>setTab('properties')}>Properties ({items.length})</button><button className={tab==='inquiries'?'active':''} onClick={()=>setTab('inquiries')}><Inbox size={15}/> Inquiries ({inquiries.length})</button></div>
   {tab==='properties'&&<><form className="admin-form" onSubmit={save}><div className="admin-form-title"><h2>{editing?'Edit property':'Add a property'}</h2>{editing&&<button type="button" className="text-button" onClick={reset}>Cancel editing</button>}</div>
    <div className="admin-fields">
