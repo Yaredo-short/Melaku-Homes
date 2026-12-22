@@ -8,9 +8,9 @@ function getChallengeCountdown(){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const part=(type)=>parts.find(x=>x.type===type)?.value;
  const today=Date.UTC(Number(part('year')),Number(part('month'))-1,Number(part('day')));
- const start=Date.UTC(2026,11,22);
+ const start=Date.UTC(2026,11,23);
  const end=Date.UTC(2027,0,22);
- const remaining=Math.max(0,Math.min(31,Math.round((end-today)/86400000)));
+ const remaining=Math.max(0,Math.min(30,Math.round((end-today)/86400000)));
  const started=today>=start;
  const finished=today>end;
  return {remaining,started,finished};
@@ -18,7 +18,7 @@ function getChallengeCountdown(){
 
 export default function AdminPanel({ onBack, notify }) {
  const countdown=getChallengeCountdown();
- const [items,setItems]=useState([]), [inquiries,setInquiries]=useState([]), [tab,setTab]=useState('properties'), [form,setForm]=useState(empty), [editing,setEditing]=useState(null), [photo,setPhoto]=useState(null), [busy,setBusy]=useState(false);
+ const [items,setItems]=useState([]), [inquiries,setInquiries]=useState([]), [tab,setTab]=useState('properties'), [form,setForm]=useState(empty), [editing,setEditing]=useState(null), [photo,setPhoto]=useState(null), [busy,setBusy]=useState(false), [notificationPermission,setNotificationPermission]=useState(typeof Notification==='undefined'?'unsupported':Notification.permission);
  async function refresh(){
   const p=await supabase.from('properties').select('*,property_images(id,storage_path,alt_text)').order('created_at',{ascending:false});
   if(p.error)notify(p.error.message);else setItems(p.data||[]);
@@ -26,6 +26,8 @@ export default function AdminPanel({ onBack, notify }) {
   if(q.error)notify(q.error.message);else setInquiries(q.data||[]);
  }
  useEffect(()=>{refresh()},[]);
+ useEffect(()=>{const check=()=>{const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());const hour=Number(parts.find(x=>x.type==='hour')?.value);const minute=Number(parts.find(x=>x.type==='minute')?.value);const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if(hour===7&&minute===0&&Notification.permission==='granted'&&localStorage.getItem('melaku-countdown-notified')!==day){new Notification('Melaku Homes countdown',{body:`${getChallengeCountdown().remaining} days remaining. Keep moving forward!`,icon:'/favicon.svg'});localStorage.setItem('melaku-countdown-notified',day)}};check();const timer=setInterval(check,30000);return()=>clearInterval(timer)},[]);
+ async function enableBrowserNotifications(){if(!('Notification' in window)){notify('This browser does not support notifications.');return}const permission=await Notification.requestPermission();setNotificationPermission(permission);notify(permission==='granted'?'Browser reminders enabled. Keep this website open around 07:00 for the daily notification.':'Notification permission was not granted.');}
  function edit(p){setEditing(p.id);setForm({...empty,...p,price:String(p.price??''),bedrooms:String(p.bedrooms??''),bathrooms:String(p.bathrooms??''),area_sqm:String(p.area_sqm??'')});setPhoto(null);window.scrollTo({top:0,behavior:'smooth'})}
  function reset(){setEditing(null);setForm(empty);setPhoto(null)}
  async function save(e){
@@ -51,8 +53,9 @@ export default function AdminPanel({ onBack, notify }) {
  return <main className="admin-page">
   <div className="admin-head"><button className="outline" onClick={onBack}><ArrowLeft size={16}/> Website</button><div><p className="eyebrow">MELAKU HOMES MANAGEMENT</p><h1>Admin dashboard</h1><p className="muted">Manage property listings and customer inquiries.</p></div></div>
   <section className="challenge-card" aria-label="Melaku Homes challenge countdown">
-   <div className="challenge-copy"><p className="eyebrow">31-DAY MELAKU HOMES CHALLENGE</p><h2>{countdown.finished?'Challenge completed':countdown.started?'Good day, Mr. Melaku!':'Your challenge is coming soon'}</h2><p>{countdown.finished?'Your 31-day challenge has reached Day 0. Review your progress and celebrate the work completed.':countdown.started?'You have '+countdown.remaining+' days remaining. Keep moving forward with Melaku Homes.':'Your 31-day challenge begins on December 22, 2026.'}</p><small>December 22, 2026 – January 22, 2027 · Africa/Addis_Ababa</small></div>
-   <div className="challenge-number"><strong>{countdown.remaining}</strong><span>DAYS LEFT</span><small>{countdown.finished?'Day 0':countdown.started?'Day '+countdown.remaining:'Day 31 starts soon'}</small></div>
+   <div className="challenge-copy"><p className="eyebrow">30-DAY MELAKU HOMES COUNTDOWN</p><h2>{countdown.finished?'Challenge completed':countdown.started?'Good day, Mr. Melaku!':'Your challenge is coming soon'}</h2><p>{countdown.finished?'Your 30-day countdown has reached Day 0. Review your progress and celebrate the work completed.':countdown.started?'You have '+countdown.remaining+' days remaining. Keep moving forward with Melaku Homes.':'Your 30-day countdown begins on December 23, 2026.'}</p><small>December 23, 2026 – January 22, 2027 · Africa/Addis_Ababa</small></div>
+   <div className="challenge-number"><strong>{countdown.remaining}</strong><span>DAYS REMAINING</span><small>{countdown.finished?'Day 0':countdown.started?'Day '+countdown.remaining:'30 days starts tomorrow'}</small></div>
+  <div className="challenge-reminder"><span>Daily reminder: 07:00 Ethiopia time</span><button className="outline" onClick={enableBrowserNotifications}>{notificationPermission==='granted'?'Browser notifications enabled':'Enable browser notifications'}</button><small>{notificationPermission==='granted'?'Browser permission granted. Keep this dashboard open at 07:00.':notificationPermission==='denied'?'Notifications blocked in browser settings.':'Allow notifications to receive a reminder while this dashboard is open.'}</small></div>
   </section>
   <div className="admin-tabs"><button className={tab==='properties'?'active':''} onClick={()=>setTab('properties')}>Properties ({items.length})</button><button className={tab==='inquiries'?'active':''} onClick={()=>setTab('inquiries')}><Inbox size={15}/> Inquiries ({inquiries.length})</button></div>
   {tab==='properties'&&<><form className="admin-form" onSubmit={save}><div className="admin-form-title"><h2>{editing?'Edit property':'Add a property'}</h2>{editing&&<button type="button" className="text-button" onClick={reset}>Cancel editing</button>}</div>
