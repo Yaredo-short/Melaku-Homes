@@ -28,14 +28,9 @@ jobs:
         run: npm install
       - name: Build website
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-        run: |
-          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "::error::Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as GitHub Actions repository secrets before building the production APK."
-            exit 1
-          fi
-          npm run build
+          VITE_SUPABASE_URL: https://ibrpvwsuqjwjpamwtuko.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_wiMxXB_WB7afQPQM6jwbMg_fICKBvB2
+        run: npm run build
       - name: Add Android platform
         run: npx cap add android
       - name: Sync Android app
