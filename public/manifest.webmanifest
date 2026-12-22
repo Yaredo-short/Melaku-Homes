@@ -1,0 +1,10 @@
+{
+  "name": "Melaku Homes",
+  "short_name": "Melaku Homes",
+  "description": "Explore properties and follow the Melaku Homes countdown.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f2e9",
+  "theme_color": "#17251f",
+  "icons": []
+}
