@@ -1,3 +1,4 @@
+// Shared entry point for the web PWA and Capacitor Android build.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
