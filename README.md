@@ -15,8 +15,8 @@ Create a Static Site from this GitHub repository. Build command: `npm install &&
 Only use the Supabase publishable/anon key in the browser. Never add a service-role or secret key to this repository. Configure Row Level Security policies before using production data.
 
 Property examples shown when the database is empty are clearly marked as sample listings.
-## Melaku Homes 31-day countdown emails
-The admin dashboard displays the challenge countdown using the Africa/Addis_Ababa calendar. The scheduled email workflow runs daily at 02:00 UTC (05:00 AM Ethiopian standard time / 11:00 on the Ethiopian clock).
+## Melaku Homes 30-day countdown emails
+The admin dashboard displays the challenge countdown using the Africa/Addis_Ababa calendar. The scheduled email workflow runs daily at 04:00 UTC (07:00 AM Ethiopian standard time / 11:00 on the Ethiopian clock).
 
 To activate email delivery:
 1. Create a Resend account and verify a sender domain/address that Resend permits for production sending.
@@ -27,4 +27,4 @@ To activate email delivery:
    - `RESEND_FROM`: the verified sender, for example `Melaku Homes <updates@your-verified-domain.com>`.
 4. Open **Actions → Melaku Homes daily countdown email** and use **Run workflow** to test delivery. Check the run log and the recipient inbox.
 
-The workflow is scheduled from December 22, 2026 through January 22, 2027. GitHub Actions scheduled runs can be delayed, so delivery is not guaranteed at the exact minute. The dashboard countdown does not depend on email delivery.
+The workflow is scheduled daily; the email script sends only from December 23, 2026 through January 22, 2027 (30 days, Day 30 through Day 0). GitHub Actions scheduled runs can be delayed, so delivery is not guaranteed at the exact minute. The dashboard countdown does not depend on email delivery.
