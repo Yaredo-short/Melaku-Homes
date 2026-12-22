@@ -1,5 +1,5 @@
 const CACHE_NAME = 'melaku-homes-pwa-v2';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
+const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/team-eagle.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
@@ -34,7 +34,7 @@ self.addEventListener('push', event => {
   try { if (event.data) data = { ...data, ...event.data.json() }; }
   catch { if (event.data) data.body = event.data.text(); }
   event.waitUntil(self.registration.showNotification(data.title, {
-    body: data.body, icon: '/favicon.svg', badge: '/favicon.svg', data: { url: data.url || '/' }
+    body: data.body, icon: '/team-eagle.svg', badge: '/team-eagle.svg', data: { url: data.url || '/' }
   }));
 });
 self.addEventListener('notificationclick', event => {
