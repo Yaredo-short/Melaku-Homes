@@ -53,6 +53,27 @@ jobs:
                   android:pathData="M12,3L2,11h2v10h6v-6h4v6h6V11h2L12,3z"/>
           </vector>
           EOF
+      - name: Apply Team Eagle Android launcher icon
+        run: |
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          convert public/team-eagle.svg -background '#050505' -resize 432x432! android/app/src/main/res/drawable-nodpi/team_eagle_foreground.png
+          mkdir -p android/app/src/main/res/drawable-anydpi-v24
+          cat > android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml <<'EOF'
+          <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+              android:src="@drawable/team_eagle_foreground"
+              android:gravity="center" />
+          EOF
+          for item in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            density="${item%%:*}"
+            size="${item##*:}"
+            mkdir -p "android/app/src/main/res/mipmap-${density}"
+            convert public/team-eagle.svg -background '#050505' -resize "${size}x${size}!" "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+            cp "android/app/src/main/res/mipmap-${density}/ic_launcher.png" "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
+          done
       - name: Build debug APK
         working-directory: android
         run: |
