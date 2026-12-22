@@ -78,7 +78,7 @@ export default function PWAControls() {
       await LocalNotifications.createChannel({
         id: 'melaku-daily-reminders',
         name: 'Melaku Homes daily reminders',
-        description: 'Daily offline countdown reminder at 11:00 AM Ethiopia time',
+        description: 'Daily offline countdown reminder at 05:00 PM device time (11:00 Ethiopian clock)',
         importance: 4,
         visibility: 1,
         sound: 'default'
@@ -89,10 +89,10 @@ export default function PWAControls() {
         title: 'Melaku Homes reminder',
         body: 'Your Melaku Homes countdown reminder is here. Keep moving forward!',
         channelId: 'melaku-daily-reminders',
-        schedule: { on: { hour: 11, minute: 0 }, repeats: true, allowWhileIdle: true },
+        schedule: { on: { hour: 17, minute: 0 }, repeats: true, allowWhileIdle: true },
         smallIcon: 'ic_stat_icon_config_sample'
       }] });
-      setMessage('Daily offline reminder scheduled for 11:00 AM device local time. Keep notifications enabled.');
+      setMessage('Daily offline reminder scheduled for 5:00 PM device time (11:00 Ethiopian clock). Keep notifications enabled.');
     } catch { setMessage('Could not schedule the reminder. Check Android notification and alarm permissions.'); }
   }
 
@@ -108,7 +108,7 @@ export default function PWAControls() {
         {isNative && <button className="outline small" onClick={enableOfflineDailyReminder}><CalendarClock size={15} /> Schedule daily offline reminder</button>}
       </div>
       <p className="pwa-note">{online ? 'Pages and app files are saved for offline use after they load online.' : 'Offline mode: the saved website and countdown remain available. Live listings, sign-in and forms need internet.'}</p>
-      {isNative && <p className="pwa-note">Android app reminders are scheduled locally for 11:00 AM device time and can work without internet.</p>}
+      {isNative && <p className="pwa-note">Android app reminders are scheduled locally for 5:00 PM device time (11:00 Ethiopian clock) and can work without internet. Set your phone's time zone to Ethiopia.</p>}
       {message && <p className="pwa-message" role="status">{message}</p>}
     </section>
   );
