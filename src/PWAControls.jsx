@@ -80,6 +80,32 @@ export default function PWAControls() {
     } catch { setMessage('The browser could not display a notification. Check device notification settings.'); }
   }
 
+  async function scheduleTwentyMinuteTest() {
+    if (!isNative) { setMessage('The 20-minute offline sound test is available in the Android app.'); return; }
+    try {
+      const permissionResult = await LocalNotifications.requestPermissions();
+      if (permissionResult.display !== 'granted') { setMessage('Please allow Melaku Homes notifications in Android settings.'); return; }
+      await LocalNotifications.createChannel({
+        id: 'melaku-test-alerts',
+        name: 'Melaku Homes test alerts',
+        description: 'Sound check for Melaku Homes notifications',
+        importance: 5,
+        visibility: 1,
+        sound: 'default'
+      });
+      await LocalNotifications.cancel({ notifications: [{ id: 1103 }] });
+      await LocalNotifications.schedule({ notifications: [{
+        id: 1103,
+        channelId: 'melaku-test-alerts',
+        title: 'Melaku Homes',
+        body: 'Your countdown starts tomorrow!',
+        schedule: { at: new Date(Date.now() + 20 * 60 * 1000), allowWhileIdle: true },
+        smallIcon: 'ic_stat_icon_config_sample'
+      }] });
+      setMessage('One sound test is scheduled for 20 minutes from now: “Your countdown starts tomorrow!”');
+    } catch { setMessage('Could not schedule the 20-minute test. Check Android notification and alarm permissions.'); }
+  }
+
   async function enableOfflineDailyReminder() {
     try {
       const permissionResult = await LocalNotifications.requestPermissions();
@@ -114,6 +140,7 @@ export default function PWAControls() {
       <div className="pwa-actions">
         {installPrompt && !installed && <button className="outline small" onClick={installApp}><Download size={15} /> Install app</button>}
         <button className="outline small" onClick={sendTestNotification}><Bell size={15} /> {permission === 'granted' ? 'Send test notification' : 'Enable notifications'}</button>
+        {isNative && <button className="outline small" onClick={scheduleTwentyMinuteTest}><Bell size={15} /> Test sound in 20 minutes</button>}
         {isNative && <button className="outline small" onClick={enableOfflineDailyReminder}><CalendarClock size={15} /> Schedule daily offline reminder</button>}
       </div>
       <p className="pwa-note">{online ? 'Pages and app files are saved for offline use after they load online.' : 'Offline mode: the saved website and countdown remain available. Live listings, sign-in and forms need internet.'}</p>
