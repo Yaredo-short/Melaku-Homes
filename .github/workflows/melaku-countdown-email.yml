@@ -1,0 +1,22 @@
+name: Melaku Homes daily countdown email
+on:
+  schedule:
+    # 05:00 AM Ethiopian standard time (UTC+3) = 02:00 UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-countdown:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Send daily countdown email
+        run: node scripts/send-countdown-email.mjs
+        env:
+          MELAKU_REMINDER_EMAIL: ${{ secrets.MELAKU_REMINDER_EMAIL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM }}
