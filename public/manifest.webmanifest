@@ -1,10 +1,16 @@
 {
+  "id": "/",
   "name": "Melaku Homes",
   "short_name": "Melaku Homes",
   "description": "Explore properties and follow the Melaku Homes countdown.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#f6f2e9",
   "theme_color": "#17251f",
-  "icons": []
+  "categories": ["business", "lifestyle"],
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
 }
