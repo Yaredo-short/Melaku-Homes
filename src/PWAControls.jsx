@@ -108,7 +108,7 @@ export default function PWAControls() {
         {isNative && <button className="outline small" onClick={enableOfflineDailyReminder}><CalendarClock size={15} /> Schedule daily offline reminder</button>}
       </div>
       <p className="pwa-note">{online ? 'Pages and app files are saved for offline use after they load online.' : 'Offline mode: the saved website and countdown remain available. Live listings, sign-in and forms need internet.'}</p>
-      {isNative && <p className="pwa-note">Android app reminders are scheduled locally for 5:00 PM device time (11:00 Ethiopian clock) and can work without internet. Set your phone's time zone to Ethiopia.</p>}
+      {isNative && <p className="pwa-note">Android app reminders are scheduled locally for 5:00 PM device time (11:00 Ethiopian clock) and can work without internet. Set your phone's time zone to Ethiopia (Africa/Addis_Ababa).</p>}
       {message && <p className="pwa-message" role="status">{message}</p>}
     </section>
   );
