@@ -23,7 +23,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Install dependencies
         run: npm install
       - name: Build website
@@ -37,6 +36,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Add notification small icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_stat_icon_config_sample.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF"
+                  android:pathData="M12,3L2,11h2v10h6v-6h4v6h6V11h2L12,3z"/>
+          </vector>
+          EOF
       - name: Build debug APK
         working-directory: android
         run: |
