@@ -59,8 +59,17 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y imagemagick
           fi
+          python - <<'PY'
+          import base64, re
+          from pathlib import Path
+          svg = Path('public/team-eagle.svg').read_text()
+          match = re.search(r'data:image/png;base64,([^"]+)', svg)
+          if not match:
+              raise SystemExit('Team Eagle embedded logo image was not found.')
+          Path('/tmp/team-eagle-logo.png').write_bytes(base64.b64decode(match.group(1)))
+          PY
           mkdir -p android/app/src/main/res/drawable-nodpi
-          convert public/team-eagle.svg -background '#050505' -resize 432x432! android/app/src/main/res/drawable-nodpi/team_eagle_foreground.png
+          convert -size 432x432 xc:'#050505' \( /tmp/team-eagle-logo.png -resize 432x432 \) -gravity center -composite android/app/src/main/res/drawable-nodpi/team_eagle_foreground.png
           mkdir -p android/app/src/main/res/drawable-anydpi-v24
           cat > android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml <<'EOF'
           <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
@@ -71,7 +80,7 @@ jobs:
             density="${item%%:*}"
             size="${item##*:}"
             mkdir -p "android/app/src/main/res/mipmap-${density}"
-            convert public/team-eagle.svg -background '#050505' -resize "${size}x${size}!" "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+            convert -size "${size}x${size}" xc:'#050505' \( /tmp/team-eagle-logo.png -resize "${size}x${size}" \) -gravity center -composite "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
             cp "android/app/src/main/res/mipmap-${density}/ic_launcher.png" "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
           done
       - name: Build debug APK
