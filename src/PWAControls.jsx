@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Download, Wifi, WifiOff, Bell, CheckCircle2 } from 'lucide-react';
+import { Download, Wifi, WifiOff, Bell, CheckCircle2, CalendarClock } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 
 export default function PWAControls() {
   const [online, setOnline] = useState(navigator.onLine);
   const [installPrompt, setInstallPrompt] = useState(null);
-  const [installed, setInstalled] = useState(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true);
+  const [installed, setInstalled] = useState(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || Capacitor.isNativePlatform());
   const [permission, setPermission] = useState('Notification' in window ? Notification.permission : 'unsupported');
   const [message, setMessage] = useState('');
+  const isNative = Capacitor.isNativePlatform();
 
   useEffect(() => {
     const onOnline = () => setOnline(true);
@@ -34,6 +37,21 @@ export default function PWAControls() {
   }
 
   async function sendTestNotification() {
+    if (isNative) {
+      try {
+        const permissionResult = await LocalNotifications.requestPermissions();
+        if (permissionResult.display !== 'granted') { setMessage('Allow notifications in Android settings to continue.'); return; }
+        await LocalNotifications.schedule({ notifications: [{
+          id: 1102,
+          title: 'Melaku Homes notification test',
+          body: 'Notifications are working on this device.',
+          schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true },
+          smallIcon: 'ic_stat_icon_config_sample'
+        }] });
+        setMessage('Test notification scheduled for about 5 seconds from now.');
+      } catch { setMessage('Android could not schedule the test. Check notification permission in Settings.'); }
+      return;
+    }
     if (!('Notification' in window)) { setPermission('unsupported'); setMessage('Notifications are not supported by this browser.'); return; }
     let current = Notification.permission;
     if (current !== 'granted') current = await Notification.requestPermission();
@@ -53,6 +71,31 @@ export default function PWAControls() {
     } catch { setMessage('The browser could not display a notification. Check device notification settings.'); }
   }
 
+  async function enableOfflineDailyReminder() {
+    try {
+      const permissionResult = await LocalNotifications.requestPermissions();
+      if (permissionResult.display !== 'granted') { setMessage('Please allow Melaku Homes notifications in Android settings.'); return; }
+      await LocalNotifications.createChannel({
+        id: 'melaku-daily-reminders',
+        name: 'Melaku Homes daily reminders',
+        description: 'Daily offline countdown reminder at 11:00 AM Ethiopia time',
+        importance: 4,
+        visibility: 1,
+        sound: 'default'
+      });
+      await LocalNotifications.cancel({ notifications: [{ id: 1101 }] });
+      await LocalNotifications.schedule({ notifications: [{
+        id: 1101,
+        title: 'Melaku Homes reminder',
+        body: 'Your Melaku Homes countdown reminder is here. Keep moving forward!',
+        channelId: 'melaku-daily-reminders',
+        schedule: { on: { hour: 11, minute: 0 }, repeats: true, allowWhileIdle: true },
+        smallIcon: 'ic_stat_icon_config_sample'
+      }] });
+      setMessage('Daily offline reminder scheduled for 11:00 AM device local time. Keep notifications enabled.');
+    } catch { setMessage('Could not schedule the reminder. Check Android notification and alarm permissions.'); }
+  }
+
   return (
     <section className="pwa-tools" aria-label="Offline and notification settings">
       <div className="pwa-status">
@@ -62,8 +105,10 @@ export default function PWAControls() {
       <div className="pwa-actions">
         {installPrompt && !installed && <button className="outline small" onClick={installApp}><Download size={15} /> Install app</button>}
         <button className="outline small" onClick={sendTestNotification}><Bell size={15} /> {permission === 'granted' ? 'Send test notification' : 'Enable notifications'}</button>
+        {isNative && <button className="outline small" onClick={enableOfflineDailyReminder}><CalendarClock size={15} /> Schedule daily offline reminder</button>}
       </div>
       <p className="pwa-note">{online ? 'Pages and app files are saved for offline use after they load online.' : 'Offline mode: the saved website and countdown remain available. Live listings, sign-in and forms need internet.'}</p>
+      {isNative && <p className="pwa-note">Android app reminders are scheduled locally for 11:00 AM device time and can work without internet.</p>}
       {message && <p className="pwa-message" role="status">{message}</p>}
     </section>
   );
