@@ -41,8 +41,17 @@ export default function PWAControls() {
       try {
         const permissionResult = await LocalNotifications.requestPermissions();
         if (permissionResult.display !== 'granted') { setMessage('Allow notifications in Android settings to continue.'); return; }
+        await LocalNotifications.createChannel({
+          id: 'melaku-test-alerts',
+          name: 'Melaku Homes test alerts',
+          description: 'Sound check for Melaku Homes notifications',
+          importance: 5,
+          visibility: 1,
+          sound: 'default'
+        });
         await LocalNotifications.schedule({ notifications: [{
           id: 1102,
+          channelId: 'melaku-test-alerts',
           title: 'Melaku Homes notification test',
           body: 'Notifications are working on this device.',
           schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true },
