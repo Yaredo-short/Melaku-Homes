@@ -26,3 +26,6 @@
 
 /* Team Eagle brand */
 .brand-mark{overflow:hidden;background:#050505;border:1px solid #d99a12;border-radius:10px}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}.brand small{letter-spacing:.16em;color:#d79a20}
+
+/* Melaku Homes branded startup cover */
+.brand-splash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:#858585;animation:splash-fade 2.2s ease forwards}.splash-mark{width: min(58vw,260px);aspect-ratio:1;border-radius:50%;background:#102b22;display:grid;place-items:center;box-shadow:0 12px 32px #0002}.splash-mark svg{width:68%;height:68%}.splash-title{font-family:Manrope,sans-serif;font-size:clamp(30px,8vw,54px);font-weight:600;letter-spacing:-1.5px;color:#fff;text-align:center;padding:0 18px}@keyframes splash-fade{0%,72%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
