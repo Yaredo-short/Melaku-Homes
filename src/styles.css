@@ -20,3 +20,6 @@
 
 /* Progressive web app status and controls */
 .pwa-tools{max-width:1180px;margin:-12px auto 30px;padding:15px 20px;border:1px solid #e8e4da;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.pwa-status,.pwa-status span,.pwa-actions{display:flex;align-items:center;gap:9px}.pwa-status{gap:18px;flex-wrap:wrap;font-size:11px;color:#657067}.pwa-status span{gap:6px}.pwa-online{color:#24734b}.pwa-offline{color:#a66b27}.pwa-actions{flex-wrap:wrap}.pwa-actions button{padding:9px 12px}.pwa-note,.pwa-message{width:100%;margin:0;font-size:10px;line-height:1.5;color:#777d76}.pwa-message{color:#24734b;font-weight:600}@media(max-width:620px){.pwa-tools{margin:0 16px 24px;padding:14px;align-items:flex-start}.pwa-actions{width:100%}.pwa-actions button{flex:1;justify-content:center}}
+
+/* Team Eagle identity */
+.brand-mark{overflow:hidden;background:#050505;border:1px solid #d99a12;border-radius:10px}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}.brand small{letter-spacing:.16em;color:#d79a20}
