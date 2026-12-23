@@ -70,12 +70,20 @@ jobs:
           PY
           mkdir -p android/app/src/main/res/drawable-nodpi
           convert -size 432x432 xc:'#050505' \( /tmp/team-eagle-logo.png -resize 432x432 \) -gravity center -composite android/app/src/main/res/drawable-nodpi/team_eagle_foreground.png
-          mkdir -p android/app/src/main/res/drawable-anydpi-v24
-          cat > android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml <<'EOF'
-          <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-              android:src="@drawable/team_eagle_foreground"
-              android:gravity="center" />
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+          <resources>
+              <color name="ic_launcher_background">#050505</color>
+          </resources>
           EOF
+          for icon in ic_launcher ic_launcher_round; do
+            cat > "android/app/src/main/res/mipmap-anydpi-v26/${icon}.xml" <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/team_eagle_foreground"/>
+          </adaptive-icon>
+          EOF
+          done
           for item in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             density="${item%%:*}"
             size="${item##*:}"
